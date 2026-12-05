@@ -11,7 +11,15 @@ def home():
     return {
         "message": "EduRisk Analytics API is running",
         "version": "Lab 08",
-        "status": "success"
+        "status": "success",
+        "available_endpoints": [
+            "/students",
+            "/summary",
+            "/students/{student_id}",
+            "/courses/{course_name}",
+            "/filter-students",
+            "/docs"
+        ]
     }
 
 students = [
@@ -88,3 +96,61 @@ def get_summary():
         "average_attendance": round(average_attendance, 2),
         "high_risk_students": high_risk_count
     }
+
+@app.get("/students/{student_id}")
+def get_student_by_id(student_id: str):
+    for student in students:
+        if student["student_id"] == student_id:
+            return {
+                "status": "success",
+                "student": student
+            }
+
+    return {
+        "status": "error",
+        "message": "Student not found"
+    }
+
+#is the course name path parameter.
+@app.get("/courses/{course_name}")
+def get_students_by_course(course_name: str):
+    results = [
+        student for student in students
+        if student["course"].lower() == course_name.lower()
+    ]
+
+    return {
+        "status": "success",
+        "course": course_name,
+        "count": len(results),
+        "students": results
+    }
+
+@app.get("/filter-students")
+def filter_students(
+    course: str | None = None,
+    risk_level: str | None = None
+):
+    results = students
+
+    if course:
+        results = [
+            student for student in results
+            if student["course"].lower() == course.lower()
+        ]
+
+    if risk_level:
+        results = [
+            student for student in results
+            if student["risk_level"].lower() == risk_level.lower()
+        ]
+
+    return {
+        "status": "success",
+        "filters": {
+            "course": course,
+            "risk_level": risk_level
+        },
+        "count": len(results),
+        "students": results
+    } 
